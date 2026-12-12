@@ -6,6 +6,7 @@ interface AuthContextValue {
   user: PublicUser | null
   loading: boolean
   googleEnabled: boolean
+  localEnabled: boolean
   refetch: () => Promise<void>
   logout: () => Promise<void>
 }
@@ -16,12 +17,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<PublicUser | null>(null)
   const [loading, setLoading] = useState(true)
   const [googleEnabled, setGoogleEnabled] = useState(true)
+  const [localEnabled, setLocalEnabled] = useState(false)
 
   const refetch = useCallback(async () => {
     setLoading(true)
-    const [meRes, configRes] = await Promise.all([api.get<PublicUser | null>('/api/auth/me'), api.get<{ googleEnabled: boolean }>('/api/auth/config')])
+    const [meRes, configRes] = await Promise.all([api.get<PublicUser | null>('/api/auth/me'), api.get<{ googleEnabled: boolean; localEnabled?: boolean }>('/api/auth/config')])
     setUser(meRes.status === 'success' ? meRes.data ?? null : null)
     if (configRes.status === 'success' && configRes.data) setGoogleEnabled(configRes.data.googleEnabled)
+    if (configRes.status === 'success' && configRes.data) setLocalEnabled(Boolean(configRes.data.localEnabled))
     setLoading(false)
   }, [])
 
@@ -34,7 +37,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setUser(null)
   }, [])
 
-  return <AuthContext.Provider value={{ user, loading, googleEnabled, refetch, logout }}>{children}</AuthContext.Provider>
+  return <AuthContext.Provider value={{ user, loading, googleEnabled, localEnabled, refetch, logout }}>{children}</AuthContext.Provider>
 }
 
 export function useAuth() {

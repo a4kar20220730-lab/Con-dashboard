@@ -10,6 +10,8 @@ export interface Bindings {
   // ---- 인증/세션 ----
   /** 세션 서명/암호화에 사용하는 서버 비밀키. 32자 이상 필수, 미설정 시 인증 비활성화 */
   AUTH_SECRET?: string
+  /** 'local'이면 내부망용 아이디/비밀번호 로그인, 그 외에는 Google OAuth */
+  AUTH_MODE?: string
   /** 최초 부트스트랩 관리자 이메일. 해당 Google 계정 최초 로그인 시 ADMIN+APPROVED로 생성 */
   INITIAL_ADMIN_EMAIL?: string
   /** true로 설정하면 부트스트랩 관리자 자동승격 로직을 비활성화 (운영 전환용) */

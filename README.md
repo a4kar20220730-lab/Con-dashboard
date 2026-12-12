@@ -245,6 +245,26 @@ Docker 이미지 빌드는 필요하지 않습니다. 운영에서는 서비스 
 저장된 연동 자격증명을 복호화할 수 있습니다. 비밀키를 잃거나 변경하면 관리자 화면에서
 자격증명을 다시 등록해야 합니다.
 
+## 내부망(사내 네트워크)에서 무료로 실행하기
+
+사무실 PC 한 대를 서버로 쓰고 같은 네트워크의 PC·휴대폰에서 브라우저로 접속합니다.
+호스팅·도메인·Google 설정이 필요 없으며 Node.js와 SQLite만 사용합니다.
+
+1. 서버로 쓸 PC에 [Node.js 24 이상](https://nodejs.org)을 설치합니다.
+2. 저장소를 내려받아 `start-lan.cmd`를 더블클릭합니다. 처음에는 관리자 아이디를 묻습니다.
+   (Windows 외: `npm ci && npm run build:node && node scripts/setup-lan.mjs && npm start`)
+3. 표시된 주소로 접속해 **관리자 아이디로 가장 먼저 가입**합니다.
+4. 다른 직원은 `http://서버PC의IP:3000`에서 가입하고, 관리자가 `/admin`에서 승인합니다.
+
+- 다른 PC에서 접속이 안 되면 서버 PC에서 관리자 권한 PowerShell로 방화벽을 한 번 열어주세요.
+  `New-NetFirewallRule -DisplayName "Construction Dashboard" -Direction Inbound -Protocol TCP -LocalPort 3000 -Action Allow -Profile Private`
+- 서버 PC가 켜져 있고 창이 열려 있는 동안만 접속됩니다.
+- 통신이 HTTP(암호화 없음)이므로 신뢰하는 내부망에서만 쓰고, 공유기에서 외부로 포트를 열지 마세요.
+- 날씨·입찰 등 실데이터는 서버 PC의 인터넷 연결과 무료 공공데이터 키가 필요합니다. 없으면 Mock 데이터입니다.
+  AI 브리핑의 LLM API 키는 **유료**이므로 비워두면 비용이 들지 않습니다.
+- 비밀번호 재설정 기능은 아직 없습니다.
+- 데이터는 `data/` 폴더와 `.env`에 있으니 함께 백업하세요.
+
 ## 라이선스
 
 이 프로젝트의 코드는 [MIT License](LICENSE)를 따릅니다. 외부 의존성과 데이터는 각 제공자의

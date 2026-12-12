@@ -12,12 +12,16 @@ import { createSession, deleteSession, signSessionValue, verifySessionValue, gen
 import { toPublicUser } from '../../shared/types/user'
 import { fail } from '../../shared/types/common'
 import { useSecureCookies } from '../security/origin'
+import localAuthRoutes from './auth-local'
 
 const app = new Hono<AppEnv>()
+
+app.route('/local', localAuthRoutes)
 
 const STATE_COOKIE = 'cd_oauth_state'
 
 function isAuthConfigured(env: AppEnv['Bindings']): boolean {
+  if (env.AUTH_MODE === 'local') return false
   if (!isGoogleOAuthConfigured(env)) return false
   try {
     getAuthSecretFromEnv(env)
@@ -140,7 +144,7 @@ app.post('/logout', async (c) => {
 
 // GET /api/auth/config - 클라이언트가 Google 로그인 버튼 노출 여부 판단용 (Key 노출 없음)
 app.get('/config', async (c) => {
-  return c.json({ status: 'success', data: { googleEnabled: isAuthConfigured(c.env) } })
+  return c.json({ status: 'success', data: { googleEnabled: isAuthConfigured(c.env), localEnabled: c.env.AUTH_MODE === 'local' } })
 })
 
 export default app

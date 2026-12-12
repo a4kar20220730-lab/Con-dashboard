@@ -1,12 +1,13 @@
 import { HardHat } from 'lucide-react'
+import { LocalLoginForm } from '../components/LocalLoginForm'
 import { useAuth } from '../context/AuthContext'
 
 /**
- * 로그인 페이지. Google OAuth만 지원한다 (기획 31번).
+ * 로그인 페이지. 기본은 Google OAuth, 내부망 모드(AUTH_MODE=local)는 아이디/비밀번호.
  * 사용자는 API Key를 다루지 않으며, 여기에는 그 어떤 API Key 입력 UI도 존재하지 않는다.
  */
 export function Login() {
-  const { googleEnabled } = useAuth()
+  const { googleEnabled, localEnabled } = useAuth()
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
@@ -18,7 +19,9 @@ export function Login() {
         <p className="mt-1 text-sm text-slate-400">건설업 종사자를 위한 맞춤형 업무 대시보드</p>
 
         <div className="mt-8">
-          {googleEnabled ? (
+          {localEnabled ? (
+            <LocalLoginForm />
+          ) : googleEnabled ? (
             <a
               href="/api/auth/google"
               className="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 shadow-sm hover:bg-slate-50"

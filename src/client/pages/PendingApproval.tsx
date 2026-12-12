@@ -7,7 +7,7 @@ import { useAuth } from '../context/AuthContext'
  * 이 화면은 순수 안내용이며 우회해도 실제 데이터는 노출되지 않는다.
  */
 export function PendingApproval() {
-  const { user, logout } = useAuth()
+  const { user, logout, localEnabled } = useAuth()
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4">
@@ -30,7 +30,7 @@ export function PendingApproval() {
             <dd className="font-medium text-slate-700">{user?.name}</dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-slate-400">이메일</dt>
+            <dt className="text-slate-400">{localEnabled ? '아이디' : '이메일'}</dt>
             <dd className="font-medium text-slate-700">{user?.email}</dd>
           </div>
           <div className="flex justify-between">

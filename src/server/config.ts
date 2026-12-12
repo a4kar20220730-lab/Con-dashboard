@@ -1,8 +1,9 @@
 import { getAuthSecret } from '../worker/crypto/encryption'
 import type { Bindings } from '../worker/env'
+import { isLocalNetworkHost } from '../worker/security/origin'
 
 const bindingKeys = [
-  'INITIAL_ADMIN_EMAIL', 'DISABLE_ADMIN_BOOTSTRAP', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET',
+  'AUTH_MODE', 'INITIAL_ADMIN_EMAIL', 'DISABLE_ADMIN_BOOTSTRAP', 'GOOGLE_CLIENT_ID', 'GOOGLE_CLIENT_SECRET',
   'KMA_SERVICE_KEY', 'KMA_ALERT_SERVICE_KEY', 'AIRKOREA_SERVICE_KEY', 'AIRKOREA_STATION_SERVICE_KEY',
   'G2B_SERVICE_KEY', 'MATERIAL_PRICE_SERVICE_KEY', 'LAW_OC', 'LAW_API_KEY', 'ECOS_API_KEY',
   'NAVER_MAP_CLIENT_ID', 'NAVER_MAP_CLIENT_SECRET', 'NAVER_DYNAMIC_MAP_CLIENT_ID', 'ITS_API_KEY',
@@ -11,11 +12,12 @@ const bindingKeys = [
 
 export function readConfig(env: Record<string, string | undefined>) {
   const secret = getAuthSecret(env)
+  if (![undefined, '', 'google', 'local'].includes(env.AUTH_MODE)) throw new Error('AUTH_MODE must be google or local')
   let baseUrl: URL
   try {
     baseUrl = new URL(env.APP_BASE_URL ?? '')
     const loopback = ['localhost', '127.0.0.1', '[::1]'].includes(baseUrl.hostname)
-    if ((baseUrl.protocol !== 'https:' && !(baseUrl.protocol === 'http:' && loopback)) ||
+    if ((baseUrl.protocol !== 'https:' && !(baseUrl.protocol === 'http:' && (loopback || (env.AUTH_MODE === 'local' && isLocalNetworkHost(baseUrl.hostname))))) ||
       baseUrl.username || baseUrl.password || baseUrl.pathname !== '/' || baseUrl.search || baseUrl.hash) throw new Error()
   } catch {
     throw new Error('APP_BASE_URL must be an HTTPS origin, or HTTP on localhost/127.0.0.1/[::1]')
